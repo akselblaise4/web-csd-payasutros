@@ -1,0 +1,710 @@
+<!doctype html><html lang=es><head><meta name="robots" content="noindex"><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'><style>body{margin:0}</style></head><body><title>Temporada · tabla y partidos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter+Tight:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout (after pro sports-app references): a league-coloured "app frame" holding the switch, our standing and the division
+   badges; inside it, a light content sheet with dark text (tabs, table, fixtures with a fecha picker, cup bracket).
+   Colour lives in the frame; the sheet stays calm and readable. */
+:root{
+  --bg:#0A0A0C;
+  --sheet:#121215; --sheet2:#1B1B20; --card:#19191E; --ink:#F3F0EB; --ink2:#BFBBC4; --ink3:#7F7B85; --line:rgba(255,255,255,.07);
+  --up:#2BD07A; --upS:rgba(43,208,122,.15); --down:#FF5A5F; --downS:rgba(255,90,95,.15); --draw:#9A97A1; --drawS:rgba(255,255,255,.08);
+  --rgb:224,25,58; --fc1:#FF3B5C; --fc2:#E0193A; --fc3:#8E0D24; --acc:#FF3B5C; --accS:rgba(224,25,58,.16);
+  --fb:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1); --spring:cubic-bezier(.34,1.45,.64,1);
+  color-scheme:dark;
+}
+body[data-l="p"]{--rgb:18,184,134;--fc1:#3FE3AE;--fc2:#12B886;--fc3:#086B4F;--acc:#3FE3AE;--accS:rgba(18,184,134,.16)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.embed .page{padding-top:0;padding-bottom:12px}
+.embed body,.embed{background:transparent}
+.page{max-width:560px;margin:0 auto;padding-block:28px 80px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.tn{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #8DB6FF;outline-offset:2px;border-radius:10px}
+
+/* the frame */
+.frame{position:relative;border-radius:32px;padding:14px;overflow:hidden;overflow:clip;isolation:isolate;color:#fff;
+  background:radial-gradient(75% 38% at 100% 0%,rgba(var(--rgb),.42) 0%,transparent 70%),radial-gradient(60% 30% at 0% 52%,rgba(var(--rgb),.1) 0%,transparent 70%),linear-gradient(180deg,#16161A 0%,#0C0C0E 55%,#08080A 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 30px 80px -40px rgba(var(--rgb),.6)}
+.frame::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.frame::after{content:"";position:absolute;z-index:-1;right:-120px;top:-150px;width:380px;height:380px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--rgb),.5),transparent 70%);animation:drift 10s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-70px,60px) scale(1.2)}}
+.fade-frame{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 12px}
+.top h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em}
+.top span{font-size:12.5px;color:rgba(255,255,255,.75)}
+
+/* league switch on the frame: white pill, league-coloured text */
+.sw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.sw .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:14px;background:linear-gradient(135deg,var(--fc1),var(--fc2) 55%,var(--fc3));box-shadow:0 10px 26px -10px rgba(var(--rgb),.9),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .6s var(--spring)}
+.sw[data-i="1"] .thumb{transform:translateX(100%)}
+.sw button{position:relative;z-index:1;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:rgba(255,255,255,.8);transition:color .35s,transform .25s var(--ease)}
+.sw button:active{transform:scale(.95)}
+.sw button b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.sw button span{font-size:11px;opacity:.8}
+.sw button{color:rgba(255,255,255,.6)}
+.sw button[aria-selected="true"]{color:#fff}
+
+/* standing on the frame */
+.stand{padding:18px 6px 6px}
+.st-row{display:flex;align-items:center;gap:12px}
+.st-row img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
+.st-row .w{flex:1;min-width:0}
+.st-row .w b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.st-row .w span{font-size:13px;color:rgba(255,255,255,.78)}
+.rank{display:flex;align-items:flex-start;height:54px;overflow:hidden;font-weight:800;font-size:54px;letter-spacing:-.06em;line-height:54px}
+.rank .roll{display:block;transition:transform 1s var(--ease)}
+.rank .roll:last-of-type{text-align:right}   /* a narrow last digit (1) sits against the °, not a gap away */
+.rank .roll span{display:block;height:54px}
+.rank sup{font-size:18px;line-height:1;margin:6px 0 0 2px}
+.say{margin:14px 0 0;font-size:18px;line-height:1.35;letter-spacing:-.015em;color:rgba(255,255,255,.92);text-wrap:pretty}
+.say b{color:#fff;font-weight:800}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-size:12px;font-weight:700;color:#fff}
+.chip svg{width:13px;height:13px}
+.chip{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.chip.up{background:var(--upS);color:var(--up);box-shadow:inset 0 0 0 1px rgba(43,208,122,.35)}
+.chip.down{background:var(--downS);color:var(--down);box-shadow:inset 0 0 0 1px rgba(255,90,95,.35)}
+.rank{padding-right:6px}
+.say b{color:#fff}
+.say .hl{color:var(--acc)}
+
+.say{display:none}
+/* Potrero: the cups and the regular season under the standing (fills the column on a computer) */
+.cupl,.reg{margin-top:16px;padding:14px;border-radius:20px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.cupl-h{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.cupl-r{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.cu{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 12px;border-radius:16px;text-align:center;opacity:.5;transition:opacity .4s}
+.cu .tro{width:46px;height:54px;display:block}.cu .tro svg{width:100%;height:100%}
+.cu b{font-size:13px;font-weight:700;color:#fff}.cu small{font-size:11px;color:rgba(255,255,255,.55)}
+.cu.on{opacity:1;background:linear-gradient(180deg,rgba(var(--rgb),.2),rgba(var(--rgb),.05));box-shadow:inset 0 0 0 1px rgba(var(--rgb),.45)}
+.cu em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:99px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#04140D;background:var(--acc)}
+.reg-st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.reg-st div{min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.04)}
+.reg-st b{font-size:clamp(17px,5vw,22px);font-weight:800;letter-spacing:-.03em;color:#fff;white-space:nowrap}.reg-st b i{font-style:normal;color:rgba(255,255,255,.4);margin:0 1px}
+.reg-st span{font-size:11px;color:rgba(255,255,255,.55)}
+.reg-f{display:flex;gap:6px;margin-top:12px}
+.reg-f i{flex:1;display:grid;place-items:center;height:28px;border-radius:8px;font-style:normal;font-size:11.5px;font-weight:800;color:#fff}
+.reg-f .W{background:var(--up)}.reg-f .L{background:var(--down)}.reg-f .D{background:var(--draw)}
+/* division emblems v4 */
+.lad{position:relative;margin-top:18px;padding:30px 10px 12px;border-radius:20px;background:radial-gradient(80% 90% at 50% 100%,rgba(var(--rgb),.16),transparent 70%),rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.ladder{display:flex;align-items:center;justify-content:space-between}
+.bd{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;animation:bdIn .8s var(--spring) both;animation-delay:calc(var(--k)*90ms + 200ms)}
+@keyframes bdIn{from{opacity:0;transform:translateY(26px) scale(.6) rotate(-8deg)}}
+.bd svg.b{display:block;width:54px;height:54px;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.bd .nm{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.55);white-space:nowrap}
+.bd.dim svg.b{opacity:.55;filter:grayscale(.35) brightness(.75) drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.bd.next svg.b{animation:breathe 2.6s ease-in-out infinite 1.6s;filter:drop-shadow(0 0 12px var(--glow)) drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+@keyframes breathe{50%{filter:drop-shadow(0 0 22px var(--glow)) drop-shadow(0 6px 10px rgba(0,0,0,.5));transform:scale(1.05)}}
+.bd.next .nm,.bd.prev .nm{color:#fff}
+.bd .wing{transform-box:fill-box;transform-origin:50% 50%;animation:flap 3.2s ease-in-out infinite}
+.bd.dim .wing{animation:none}
+@keyframes flap{50%{transform:scaleX(1.06) translateY(-1px)}}
+.bd .tag{position:absolute;top:-26px;left:50%;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap;background:var(--up);color:#04160C;box-shadow:0 6px 16px -6px rgba(31,184,99,.9);transform:translateX(-50%);animation:tagIn .6s var(--spring) both 1.5s,bob 2.2s ease-in-out infinite 2.2s}
+.bd .tag.dn{background:var(--down);color:#fff;box-shadow:0 6px 16px -6px rgba(229,72,77,.9)}
+.bd .tag svg{width:11px;height:11px}
+@keyframes tagIn{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.7)}}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-3px)}}
+/* ours */
+.bd.on .coin{position:relative;width:96px;height:96px;display:grid;place-items:center;perspective:520px}
+.bd.on svg.b{width:92px;height:92px;filter:drop-shadow(0 0 20px color-mix(in srgb,var(--glow) 40%,transparent)) drop-shadow(0 12px 18px rgba(0,0,0,.6));animation:coin 1.2s var(--spring) both .55s,float 4.5s ease-in-out infinite 2s}
+@keyframes coin{0%{transform:rotateY(-220deg) scale(.4);opacity:0}35%{opacity:1}100%{transform:none}}
+@keyframes float{50%{transform:translateY(-4px)}}
+.bd.on .wave{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2px solid var(--glow);opacity:0;animation:wave 1.1s var(--ease) 1.45s}
+@keyframes wave{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.9)}}
+.bd.on .burst i{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--glow);opacity:0;transform:rotate(var(--a)) translateX(0);animation:spark .9s var(--ease) 1.45s}
+@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateX(14px) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(58px) scale(.3)}}
+.bd.on .nm{font-size:14px;font-weight:800;color:#fff;margin-top:-2px}
+.pips{display:flex;gap:4px}
+.pips i{width:12px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);animation:pip .4s var(--ease) both;animation-delay:calc(1.6s + var(--j)*90ms)}
+.pips i.on{background:#fff}
+@keyframes pip{from{transform:scaleX(0)}}
+.bd .sheen{animation:sheen 5s ease-in-out infinite 2.6s}
+@keyframes sheen{0%,62%{transform:translateX(0)}88%,100%{transform:translateX(130px)}}
+/* connectors */
+.cx{flex:1;display:flex;align-items:center;justify-content:center;gap:1px;height:54px;margin-bottom:24px;min-width:6px}
+.cx i{width:6px;height:6px;border-top:2px solid rgba(255,255,255,.16);border-right:2px solid rgba(255,255,255,.16);transform:rotate(45deg)}
+.cx.go i{border-color:var(--up);animation:chev 1.1s ease-in-out infinite}
+.cx.go i:nth-child(2){animation-delay:.14s}.cx.go i:nth-child(3){animation-delay:.28s}
+@keyframes chev{0%,100%{opacity:.15;transform:rotate(45deg) translate(-1px,1px)}45%{opacity:1;transform:rotate(45deg) translate(1px,-1px)}}
+.cx.back i{border-color:var(--down);transform:rotate(-135deg);animation:none}
+.lad-foot{display:flex;justify-content:space-between;margin-top:4px;padding:0 4px;font-size:10.5px;color:rgba(255,255,255,.4)}
+@media (max-width:420px){.lad{padding:30px 6px 10px}.bd svg.b{width:46px;height:46px}.bd.on .coin{width:84px;height:84px}.bd.on svg.b{width:80px;height:80px}.bd .nm{font-size:10.5px}.cx{height:46px}}
+@media (max-width:360px){.lad{padding:30px 4px 10px}.bd svg.b{width:38px;height:38px}.bd.on .coin{width:70px;height:70px}.bd.on svg.b{width:66px;height:66px}.bd .nm{font-size:9.5px}.bd.on .nm{font-size:12.5px}.cx{min-width:2px;height:38px}.cx i{width:4px;height:4px}.bd .tag{font-size:10px;padding:0 7px}}
+
+
+/* the sheet */
+.sheet{margin-top:14px;border-radius:24px;background:var(--sheet);color:var(--ink);overflow:hidden;overflow:clip;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.morph{position:relative;overflow:hidden;overflow:clip}
+.tabs{position:relative;display:flex;gap:4px;margin:12px;padding:4px;border-radius:14px;background:var(--sheet2)}
+.tabs button{position:relative;z-index:1;flex:1;height:38px;border-radius:11px;font-size:14px;font-weight:700;color:var(--ink3);transition:color .3s}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.tabs .bar{position:absolute;left:0;top:4px;height:38px;border-radius:11px;background:#2A2A31;box-shadow:0 4px 12px -4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.tabs .bar::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:3px;margin-left:-7px;border-radius:3px;background:var(--acc)}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{height:30px;padding:0 8px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink3);text-align:center}
+.tbl th.l{text-align:left}
+.tbl td{height:50px;padding:0 8px;text-align:center;font-size:14.5px;color:var(--ink2);border-top:1px solid var(--line)}
+.tbl td.pos{width:50px;padding-left:16px;text-align:left}
+.pn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-size:13px;font-weight:800;color:var(--ink2);background:var(--sheet2)}
+.pn.up{background:var(--upS);color:var(--up)}.pn.down{background:var(--downS);color:var(--down)}
+.tbl tbody tr{transition:background .2s}
+.tbl tbody tr:active td{background:rgba(255,255,255,.04)}
+.pn.oro{background:linear-gradient(135deg,#FFE6A3,#D4A23C);color:#3A2806}.pn.plata{background:linear-gradient(135deg,#F4F6F9,#AEB6C0);color:#22262C}.pn.orob{background:linear-gradient(135deg,#F2C9A0,#B5764A);color:#3A1C08}
+.tbl td.team{text-align:left;width:100%;max-width:0}
+@media (max-width:360px){.tbl td{padding:0 5px;font-size:13.5px}.tbl th{padding:0 5px}.tbl td.pos{width:38px;padding-left:12px}.tbl td.pts,.tbl th.pts{padding-right:12px}.tm{gap:7px}.tbl .cr{width:24px;height:24px;font-size:9px}
+  .tbl .tm>span:not(.cr){white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:13.5px}}   /* small phones: long names take two lines instead of "…" */
+.tbl td.pts{font-weight:800;font-size:16px;color:var(--ink);padding-right:16px}
+.tbl th.pts{padding-right:16px}
+.tm{display:flex;align-items:center;gap:10px;min-width:0}
+.tm>span:not(.cr){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
+.cr{position:relative;overflow:hidden;width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;background:var(--tc,#555)}
+.cr .lg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#fff}
+img.cr{object-fit:contain;border-radius:0;background:none}
+img.cr.w{background:#fff;border-radius:50%;padding:1.5px;box-shadow:0 0 0 1px var(--line)}
+.tbl tr.me td{background:var(--accS)}
+.tbl tr.me td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.tbl tr.me .tm>span:not(.cr){font-weight:800;color:var(--acc)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px 4px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px}
+.src{margin:0;padding:8px 16px 16px;font-size:11.5px;color:var(--ink3)}
+
+/* fixtures: fecha picker + one big match card */
+.picker{display:flex;gap:8px;overflow-x:auto;padding:2px 12px 12px;scroll-snap-type:x proximity;scrollbar-width:none}
+.picker::-webkit-scrollbar{display:none}
+.picker button{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px;padding:8px 10px;border-radius:14px;background:var(--sheet2);color:var(--ink2);transition:background .3s,color .3s,transform .25s var(--ease)}
+.picker button:active{transform:scale(.95)}
+.picker button b{font-size:14px;font-weight:800}
+.picker button span{font-size:11px;color:var(--ink3);white-space:nowrap}
+.picker button i{width:6px;height:6px;border-radius:50%;margin-top:3px;background:var(--o,transparent)}
+.picker button[aria-pressed="true"]{background:linear-gradient(135deg,var(--fc1),var(--fc2));color:#fff;box-shadow:0 8px 18px -8px rgba(var(--rgb),.8)}
+.picker button[aria-pressed="true"] span{color:rgba(255,255,255,.8)}
+.picker button[aria-pressed="true"] i{background:#fff}
+.mcard{margin:0 12px;padding:18px 14px 16px;border-radius:20px;background:radial-gradient(90% 70% at 50% 0%,rgba(var(--rgb),.12),transparent 70%),var(--card);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.mc-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink3);font-weight:600}
+.st{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:800}
+.st.W{background:var(--upS);color:var(--up)}.st.L{background:var(--downS);color:var(--down)}.st.D{background:var(--drawS);color:var(--ink2)}.st.N{background:var(--acc);color:#fff}
+.mc-mid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:14px}
+.side{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
+.side .cr{width:56px;height:56px;font-size:16px}
+.side b{font-size:14px;font-weight:700;color:var(--ink);line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.side.us b{color:var(--acc);font-weight:800}
+.side small{font-size:11px;color:var(--ink3)}
+.score{font-size:38px;font-weight:800;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
+.score.time{font-size:30px;color:var(--acc)}
+.score em{font-style:normal;color:var(--ink3);margin:0 2px}
+.mc-foot{display:flex;justify-content:center;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.mc-foot span{display:inline-flex;align-items:center;gap:5px}
+.mc-foot svg{width:13px;height:13px;color:var(--ink3)}
+.swapin{animation:swapin .5s var(--ease) both}
+.swapin.r{--x:30px}.swapin.l{--x:-30px}
+@keyframes swapin{from{opacity:0;transform:translateX(var(--x,0)) scale(.98)}}
+.formrow{display:flex;justify-content:space-between;align-items:center;margin:14px 12px 0;padding:12px 14px;border-radius:16px;background:var(--sheet2);font-size:12.5px;color:var(--ink2)}
+.formrow .f{display:flex;gap:5px}
+.formrow .f i{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;font-style:normal;font-size:11.5px;font-weight:800;color:#fff}
+.formrow .f .W{background:var(--up)}.formrow .f .L{background:var(--down)}.formrow .f .D{background:var(--draw)}
+
+/* cup bracket (vertical tree, phone-first) */
+.cup{padding:4px 12px 14px}
+.cup-h{display:flex;align-items:center;gap:12px;margin:6px 4px 14px}
+.medal{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}
+.medal svg{width:22px;height:22px}
+.cup-h b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.cup-h span{font-size:12.5px;color:var(--ink3)}
+.semis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt{border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden;animation:mtIn .6s var(--spring) both;animation-delay:var(--dl,0ms)}
+@keyframes mtIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.mt.ours{box-shadow:inset 0 0 0 1.5px var(--acc),0 12px 26px -14px rgba(var(--rgb),.9)}
+.mt .lab{display:flex;justify-content:space-between;padding:9px 11px 7px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);background:rgba(255,255,255,.03)}
+.mt.ours .lab{color:var(--acc)}
+.mt .t{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:8px;height:40px;padding:0 11px;font-size:13.5px;font-weight:600;color:var(--ink2);border-top:1px solid var(--line)}
+.mt .t small{font-size:11px;font-weight:800;color:var(--ink3)}
+.mt .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt .t.us{color:var(--acc);font-weight:800;background:var(--accS)}
+.mt .t.sc{grid-template-columns:16px minmax(0,1fr) auto}
+.mt .t b.g{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.mt .t.out{color:var(--ink3)}.mt .t.out b.g{color:var(--ink3);font-weight:600}
+.final .t.in{color:var(--ink);font-weight:700}.final .t.in.us{color:var(--acc)}
+/* bracket connectors: CSS boxes measured from the semifinal cards (centre of each column = 25% - half the gap), so they always meet */
+.joint{position:relative;height:34px}
+.joint i{position:absolute;display:block;border:0 solid rgba(255,255,255,.16)}
+.joint .l{top:0;left:calc(25% - 2.5px);width:calc(25% + 2.5px);height:18px;border-left-width:2px;border-bottom-width:2px;border-bottom-left-radius:10px;animation:jl .5s var(--ease) both .55s}
+.joint .r{top:0;right:calc(25% - 2.5px);width:calc(25% + 2.5px);height:18px;border-right-width:2px;border-bottom-width:2px;border-bottom-right-radius:10px;animation:jl .5s var(--ease) both .55s}
+.joint .c{top:18px;left:calc(50% - 1px);width:0;height:16px;border-left-width:2px;transform-origin:top;animation:jc .35s var(--ease) both 1s}
+.joint .on{border-color:var(--acc);z-index:1}
+@keyframes jl{from{clip-path:inset(0 0 100% 0)}}
+@keyframes jc{from{transform:scaleY(0)}}
+.final .t.maybe{color:var(--acc)}
+.final .t.maybe small{color:var(--acc)}
+.final{max-width:300px;margin:0 auto}
+.final .t{color:var(--ink3)}
+.champ{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;animation:mtIn .7s var(--spring) both 1s}
+.champ .medal{width:52px;height:52px;border-radius:50%;animation:pulse 2.6s ease-in-out infinite 1.8s}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,255,255,.05),0 0 30px 2px rgba(255,255,255,.18)}}
+.champ span{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.tro{display:grid;place-items:center;flex:none;width:46px;height:54px}.tro svg{width:100%;height:100%;overflow:visible}
+.champ .tro{width:70px;height:80px;animation:troGlow 2.6s ease-in-out infinite 1.8s}
+@keyframes troGlow{50%{filter:drop-shadow(0 0 14px rgba(255,255,255,.35))}}
+.others .tro{width:34px;height:40px}
+.score.time.tbd{font-size:17px;letter-spacing:-.01em;line-height:1.1;text-align:center;max-width:96px}
+.cup-note{margin:14px 4px 0;font-size:11.5px;color:var(--ink3);line-height:1.5;text-align:center}
+.others{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.others div{display:flex;gap:10px;align-items:center;padding:11px;border-radius:14px;background:var(--sheet2);font-size:12px;color:var(--ink3)}
+.others .medal{width:30px;height:30px;border-radius:10px}
+.others .medal svg{width:15px;height:15px}
+.others b{display:block;font-size:13px;color:var(--ink);font-weight:800}
+
+/* motion */
+.enter{animation:enter .55s var(--ease) both}
+.enter.from-r{--x:28px}.enter.from-l{--x:-28px}
+@keyframes enter{from{opacity:0;transform:translateX(var(--x,0)) translateY(var(--y,10px))}}
+.rows-in tbody tr{animation:row .5s var(--ease) both;animation-delay:calc(var(--k,0)*40ms + 120ms)}
+@keyframes row{from{opacity:0;transform:translateY(12px)}}
+/* desktop: two columns — the league card (switch, standing, divisions) on the left, the content sheet on the right */
+.tbl .xl{display:none}
+@media (min-width:900px){
+  .page{max-width:1240px}
+  .frame{display:grid;grid-template-columns:minmax(340px,410px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:18px;align-items:start;padding:18px}
+  .frame>.top,.frame>.sw,.frame>#standWrap{grid-column:1}
+  .frame>.sheet{grid-column:2;grid-row:1/4;margin-top:0}
+  .tbl .xl{display:table-cell;color:var(--ink3)}
+  .mcard{max-width:none}
+}
+/* phone, inside the club site: no card of its own — the season sits straight on the page like the Partido section,
+   on the site's gutter, with the same small section label (red dash + text). The league colour stays in the switch. */
+@media (max-width:560px){
+  .embed .page{padding-left:0;padding-right:0}
+  .embed .frame{padding:0;border-radius:0;background:none;box-shadow:none;overflow:visible;isolation:auto}
+  .embed .frame::before,.embed .frame::after{display:none}
+  .embed .top{justify-content:flex-start;padding:0 0 16px}
+  .embed .top h2{display:none}
+  .embed .top span{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:rgba(255,255,255,.55)}
+  .embed .top span::before{content:"";width:18px;height:2px;border-radius:1px;background:#E0193A}
+  .embed .stand{padding:22px 0 4px}
+  .embed .rank{padding-right:10px}   /* the ° hangs right of the last digit: keep it inside the screen */
+  .embed .sheet{margin-top:22px}
+}
+/* small phones: the bracket keeps its two columns (the connector lines need them), with a step less padding and type */
+@media (max-width:360px){.semis{gap:8px}.mt .t{gap:6px;padding:0 8px;font-size:12.5px;grid-template-columns:12px minmax(0,1fr)}.mt .t.sc{grid-template-columns:12px minmax(0,1fr) auto}.mt .t b.g{font-size:14px}
+  .mt .t{height:auto;min-height:40px;padding-top:5px;padding-bottom:5px}.mt .t span{white-space:normal;line-height:1.15}}   /* names fit whole; a two-word name may still take two lines, never split mid-word */
+/* ═════ computer, inside the club site: open layout like the phone — no frame, no cards, no glow. The season sits on the
+   page: a section label and a big condensed title across the top, our standing and the divisions on the left, the table
+   on the right separated only by air and hairlines. ═════ */
+@media (min-width:900px){
+  .embed .page{max-width:none;padding-left:0;padding-right:0}
+  .embed .frame{display:grid;grid-template-columns:minmax(360px,420px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:clamp(40px,5vw,80px);
+    padding:0;border-radius:0;background:none;box-shadow:none;overflow:visible;isolation:auto}
+  .embed .frame::before,.embed .frame::after{display:none}
+  .embed .frame>.top{grid-column:1;grid-row:1;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:14px;padding:0 0 clamp(28px,3vw,40px)}
+  .embed .top h2{font:800 clamp(64px,7vw,104px)/.86 "Barlow Condensed",var(--fb);letter-spacing:0;text-transform:uppercase;color:#F2EEE8}
+  .embed .top span{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:rgba(255,255,255,.55)}
+  .embed .top span::before{content:"";width:18px;height:2px;border-radius:1px;background:#E0193A}
+  .embed .frame>.sw{grid-column:2;grid-row:1;align-self:end;justify-self:end;width:min(100%,440px);margin-bottom:clamp(28px,3vw,40px)}
+  .embed .frame>#standWrap{grid-column:1;grid-row:2}
+  .embed .frame>.sheet{grid-column:2;grid-row:2/4;margin-top:0}
+  /* standing: bigger, condensed numbers */
+  .embed .stand{padding:4px 0 0}
+  .embed .rank{height:54px;font:800 60px/54px "Barlow Condensed",var(--fb);letter-spacing:0}
+  .embed .rank sup{font-size:26px;margin-top:4px}
+  .embed .st-row img{width:54px;height:54px}
+  .embed .st-row .w b{font-size:20px}
+  /* divisions: no box, the badges stand on a hairline */
+  .embed .lad{margin-top:30px;padding:34px 0 16px;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .embed .lad-foot{padding:0}
+  /* the phase in numbers: four big figures split by hairlines, the results strip under them */
+  .embed .cupl,.embed .reg{margin-top:28px;padding:0;border-radius:0;background:none;box-shadow:none}
+  .embed .cupl-h{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.55)}
+  .embed .reg-st{gap:0;margin-top:14px}
+  .embed .reg-st div{padding:2px 14px 0;border-radius:0;background:none;border-left:1px solid var(--line)}
+  .embed .reg-st div:first-child{padding-left:0;border-left:0}
+  .embed .reg-st b{font:800 44px/1 "Barlow Condensed",var(--fb);letter-spacing:0}
+  .embed .reg-st span{font-size:12.5px;margin-top:4px}
+  .embed .reg-f{gap:6px;margin-top:18px}
+  .embed .reg-f i{height:26px;border-radius:6px}
+  .embed .cu.on{background:none;box-shadow:none}
+  /* the sheet: no panel; tabs become a plain underline, rows separated by hairlines */
+  .embed .sheet{border-radius:0;background:none;box-shadow:none;overflow:visible}
+  .embed .tabs{margin:0 0 6px;padding:0;gap:28px;border-radius:0;background:none;border-bottom:1px solid var(--line);justify-content:flex-start}
+  .embed .tabs button{flex:none;height:46px;padding:0;border-radius:0;font-size:16px}
+  .embed .tabs .bar{top:auto;bottom:-1px;height:2px;border-radius:2px;background:var(--acc);box-shadow:none}
+  .embed .tabs .bar::after{display:none}
+  .embed .formrow{margin:18px 0 0;padding:0;border-radius:0;background:none}
+  /* fixtures: the picker is a row of plain fechas, the match sits on the page between hairlines */
+  .embed .picker{padding:6px 0 14px}
+  .embed .picker button{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+  .embed .mcard{margin:0;padding:26px 0 22px;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+}
+</style>
+
+<section class="page" aria-labelledby="st-h">
+  <div class="frame" id="frame">
+    <div class="top"><h2 id="st-h">Temporada</h2><span id="seasonName">Clausura 2026</span></div>
+    <div class="sw" id="sw" role="tablist" aria-label="Elegir liga" data-i="0">
+      <span class="thumb" aria-hidden="true"></span>
+      <button role="tab" aria-selected="true" data-l="b"><b>Liga B+</b><span>Jueves · Rinconada</span></button>
+      <button role="tab" aria-selected="false" data-l="p"><b>Liga Potrero</b><span>Fútbol 8 · Peñalolén</span></button>
+    </div>
+    <div class="morph" id="standWrap"><div id="stand"></div></div>
+    <div class="sheet">
+      <div class="tabs" role="tablist" aria-label="Ver" id="tabs"><span class="bar" aria-hidden="true"></span></div>
+      <div class="morph" id="viewWrap"><div id="view"></div></div>
+    </div>
+  </div>
+</section>
+
+<script src="data/season.js"></script>
+<script>
+if (parent !== window) document.documentElement.classList.add('embed');
+(() => {
+  const ME = 'Payasutros';
+  const I = {
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+  };
+  /* Liga B (ligab.cl + API): 5 divisions of 6; 2 fases of 5 fechas per tournament; after each fase 1.° and 2.° go up (champion /
+     runner-up, cup or medals), 5.° and 6.° go down. Liga Potrero (official bases): 12 teams, regular fechas 1–7, then fecha 8
+     semifinal and fecha 9 final in three cups. In the real site all of this comes from the APIs and moves on its own. */
+  const DIVS = ['Odín', 'Thor', 'Ragnar', 'Tyr', 'Ull'];
+  /* data: written by the season updater (data/season.js) from the Liga B API and Liga Potrero's official sheet. No hand-typed
+     copy: without data the module says so instead of showing an old table. */
+  const S = window.SEASON;
+  if (!(S && S.b && S.p)) { document.body.innerHTML = '<p style="margin:0;padding:64px 24px;text-align:center;font:500 15px system-ui;color:#8C8680;background:#0A0A0B">No se pudieron leer los datos de las ligas. Se muestran apenas vuelvan a estar disponibles.</p>'; return; }
+  const LG = {b: S.b, p: S.p};
+  const LOGOS = Object.assign({}, LG.b.logos, LG.p.logos);
+  if (LG.b.season) document.getElementById('seasonName').textContent = LG.b.season;
+  const okLogo = u => { if (typeof u === 'string' && /^img\/crests\/[0-9a-f]{12}\.png$/.test(u)) return true; try { const x = new URL(u); return x.protocol === 'https:' && ['liga-b.nyc3.digitaloceanspaces.com', 'ligapotrero.netlify.app'].includes(x.hostname); } catch (e) { return false; } };
+  const MEDAL = {oro: 'linear-gradient(135deg,#FFE6A3,#D4A23C)', plata: 'linear-gradient(135deg,#F4F6F9,#AEB6C0)', orob: 'linear-gradient(135deg,#F2C9A0,#B5764A)'};
+  const MEDAL_INK = {oro: '#3A2806', plata: '#22262C', orob: '#3A1C08'};
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ini = s => s.replace(/[^A-Za-zÁÉÍÓÚÑ' ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const TONES = ['#3B4A6B', '#6B3F72', '#2F6B62', '#8A5A2F', '#4E43A0', '#2F5F8A', '#8A3F4A', '#4F7A3A'];
+  const tone = s => TONES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+  /* team crests: ours and Mankeke from local files, the rest from each league's logo (allow-listed hosts), initials underneath as fallback */
+  const crest = n => n === ME ? '<img class="cr" src="img/escudo-hd.png" alt="">' : n === 'CD Mankeke' ? '<img class="cr w" src="img/mankeke.png" alt="">' : `<span class="cr" style="--tc:${tone(n)}" aria-hidden="true">${esc(ini(n))}${LOGOS[n] && okLogo(LOGOS[n]) ? `<img class="lg" src="${esc(LOGOS[n])}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">` : ''}</span>`;
+  document.addEventListener('error', e => { if (e.target && e.target.classList && e.target.classList.contains('lg')) e.target.remove(); }, true);
+  const sgn = d => d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '0';
+  const out = f => { if (f[4] === null) return 'N'; const h = f[2] === ME, a = h ? f[4] : f[5], b = h ? f[5] : f[4]; return a > b ? 'W' : a < b ? 'L' : 'D'; };
+  const LET = {W: 'G', L: 'P', D: 'E'}, WORD = {W: 'Victoria', L: 'Derrota', D: 'Empate', N: 'Próximo'};
+  const myIdx = L => L.rows.findIndex(r => r[0] === ME);
+  const zoneKey = (L, i) => { if (L.kind === 'cup') return L.cups.find(c => i + 1 >= c.from && i + 1 <= c.to).key;
+    const d = DIVS.indexOf(L.division); if (i < 2 && d > 0) return 'up'; if (i >= L.rows.length - 2 && d < DIVS.length - 1) return 'down'; return ''; };
+  const rankHtml = n => `<div class="rank tn" role="img" aria-label="Puesto ${n}">${String(n).split('').map(d => `<span class="roll" data-n="${d}">${Array.from({length: 10}, (_, i) => `<span>${i}</span>`).join('')}</span>`).join('')}<sup>°</sup></div>`;
+
+  /* ── division emblems v6 · "rango esports": a faceted crystal gem in a bevelled metal frame, one colour per tier,
+        the god's symbol in white relief, and more hardware the higher the division:
+        Ull (steel, plain) · Tyr (bronze, 1 pair of blades) · Ragnar (silver-blue, 2 pairs + diamond)
+        · Thor (sapphire, angular wings + gem) · Odín (gold, big wings, crown, ruby, halo). ── */
+  const TIER = {
+    'Ull':    {f: ['#E3E7EC', '#B4BCC7', '#8E98A5', '#5E6773', '#4A525D', '#323840'], core: '#10141A', m: ['#FFFFFF', '#9CA5B1', '#4B525C'], glow: '#C9D1DB', gem: null,      sym: 'bow',    orn: 0},
+    'Tyr':    {f: ['#F7D2B0', '#E0A06C', '#C27B45', '#8A4A22', '#70391A', '#4E240C'], core: '#1E0D04', m: ['#FFE3C8', '#C88552', '#5C2D10'], glow: '#F0A877', gem: null,      sym: 'sword',  orn: 1},
+    'Ragnar': {f: ['#D2E0EE', '#A6BCD6', '#7C98BA', '#5E7A9C', '#3A5677', '#2B4462'], core: '#0E1A2A', m: ['#FFFFFF', '#B9C6D6', '#5D6E83'], glow: '#E3EAF3', gem: '#EAF4FF', sym: 'axes',   orn: 2},
+    'Thor':   {f: ['#B9CAFF', '#7F99FF', '#5774F0', '#2E4BD6', '#233BB0', '#17288A'], core: '#070C2E', m: ['#EEF3FF', '#9FB2F2', '#3A4C9C'], glow: '#8FA6FF', gem: '#4F7BFF', sym: 'hammer', orn: 3},
+    'Odín':   {f: ['#FFEDB5', '#FFD978', '#E7B04A', '#D49A2C', '#8C5A12', '#6E430A'], core: '#2A1A03', m: ['#FFF5CF', '#F0C45A', '#8A5A0E'], glow: '#FFD66B', gem: '#E01434', sym: 'eye',    orn: 4}
+  };
+  const GEM = 'M60 8 102 31v61L60 132 18 92V31Z', FRAME = 'M60 3 107 28.5v66L60 137 13 94.5v-66Z';
+  /* white symbols, drawn twice: a dark offset pass (depth) and the white pass */
+  const SYM = {
+    bow: (c, w) => `<path d="M49 38c12 8 12 48 0 56" fill="none" stroke="${c}" stroke-width="${w + 1}" stroke-linecap="round"/><path d="M49 38v56" stroke="${c}" stroke-width="1.6"/>
+      <path d="M40 66h36" stroke="${c}" stroke-width="${w - 1}" stroke-linecap="round"/><path d="M82 66l-9-5v10Z" fill="${c}"/><path d="M40 66l-5-5M40 66l-5 5M45 66l-5-5M45 66l-5 5" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+    sword: (c) => `<path d="M60 30l5.5 7v33h-11V37Z" fill="${c}"/><path d="M44 70h32a3 3 0 0 1 0 6H44a3 3 0 0 1 0-6Z" fill="${c}"/><rect x="56.6" y="76" width="6.8" height="13" rx="1.6" fill="${c}"/><circle cx="60" cy="93" r="4.2" fill="${c}"/>`,
+    axes: (c, w) => `<path d="M44 92 74 50M76 92 46 50" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>
+      <path d="M70 46c5-5 14-4 16 3 1 4 0 9-3 12-1-4-4-7-9-8Z" fill="${c}"/><path d="M50 46c-5-5-14-4-16 3-1 4 0 9 3 12 1-4 4-7 9-8Z" fill="${c}"/>`,
+    hammer: (c) => `<path d="M42 40h36l4 4v12l-4 4H42l-4-4V44Z" fill="${c}"/><rect x="56.5" y="60" width="7" height="26" rx="2" fill="${c}"/><circle cx="60" cy="90" r="3.6" fill="none" stroke="${c}" stroke-width="2.6"/>`,
+    eye: (c) => `<path d="M38 68s9-14 22-14 22 14 22 14-9 14-22 14-22-14-22-14Z" fill="${c}"/><path d="M60 38v8M47 42l4 6.5M73 42l-4 6.5M60 90v8" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`
+  };
+  const EYE = '<circle cx="60" cy="68" r="7.4" fill="#C8780C"/><circle cx="60" cy="68" r="3.2" fill="#120A02"/><circle cx="62.2" cy="65.8" r="1.4" fill="#fff"/>';
+  const BOLT = '<path d="M80 74l-6 9h5l-5 9" fill="none" stroke="#FFD76A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  let badgeSeq = 0;
+  function badgeSvg(name, big) {
+    const t = TIER[name], id = 'em' + (badgeSeq++), M = `url(#${id}m)`, [c0, c1, c2, c3, c4, c5] = t.f;
+    const mir = s => `${s}<g transform="translate(120 0) scale(-1 1)">${s}</g>`;
+    const blades = t.orn >= 1 && t.orn <= 2 ? mir(`<path d="M18 44 1 54l17 8Z" fill="${M}"/><path d="M18 54 1 54l17 8Z" fill="#000" opacity=".22"/>` +
+      (t.orn === 2 ? `<path d="M18 68 5 76l13 4Z" fill="${M}"/><path d="M18 76 5 76l13 4Z" fill="#000" opacity=".22"/>` : '')) : '';
+    const wingL = t.orn === 3
+      ? `<path d="M18 34-6 24l7 15-6 9 23 4Z"/><path d="M18 54-3 54l6 9-4 8 19-3Z"/><path d="M18 72 2 78l5 6 11-2Z"/>`
+      : `<path d="M18 28-14 8l9 21-10 12 33 7Z"/><path d="M18 50-13 45l8 12-7 10 30-2Z"/><path d="M18 68-9 71l7 10-4 8 24-7Z"/><path d="M18 86 2 93l6 6 10-5Z"/>`;
+    const wings = t.orn >= 3 ? `<g class="wing">${mir(`<g fill="${M}" stroke="rgba(0,0,0,.35)" stroke-width=".8" stroke-linejoin="round">${wingL}</g><g fill="#000" opacity=".18"><path d="M18 44-1 44l18 8Z"/></g>`)}</g>` : '';
+    const crown = t.orn >= 4 ? `<path d="M40 24 35 3l13 10L60 0l12 13 13-10-5 21Z" fill="${M}" stroke="rgba(0,0,0,.35)" stroke-width=".8" stroke-linejoin="round"/><path d="M60 0l12 13-12 11Z" fill="#000" opacity=".16"/><circle cx="60" cy="13" r="3" fill="#E01434" stroke="#6E430A" stroke-width=".8"/>` : '';
+    const halo = t.orn >= 4 && big ? `<g opacity=".5">${Array.from({length: 12}, (_, i) => `<path d="M60 66 58 -2h4Z" transform="rotate(${i * 30 + 15} 60 66)" fill="url(#${id}ray)"/>`).join('')}</g>` : '';
+    const gem = t.gem ? `<path d="M60 121l6 6-6 7-6-7Z" fill="${t.gem}"/><path d="M60 121l6 6h-6Z" fill="#fff" opacity=".7"/><path d="M60 121l6 6-6 7-6-7Z" fill="none" stroke="${t.m[2]}" stroke-width="1"/>` : '';
+    return `<svg class="b" viewBox="-14 -4 148 148" aria-hidden="true"><defs>
+        <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.m[0]}"/><stop offset=".45" stop-color="${t.m[1]}"/><stop offset=".8" stop-color="${t.m[2]}"/><stop offset="1" stop-color="${t.m[1]}"/></linearGradient>
+        <linearGradient id="${id}ray" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${t.glow}" stop-opacity="0"/><stop offset=".7" stop-color="${t.glow}" stop-opacity=".9"/><stop offset="1" stop-color="${t.glow}" stop-opacity="0"/></linearGradient>
+        <clipPath id="${id}c"><path d="${GEM}"/></clipPath></defs>
+      ${halo}${wings}${blades}
+      <path d="${FRAME}" fill="${M}"/>
+      <path d="${FRAME}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1"/>
+      <path d="M60 3 107 28.5" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/><path d="M60 3 13 28.5" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+      <g clip-path="url(#${id}c)">
+        <path d="M18 31 60 8v58Z" fill="${c0}"/><path d="M60 8 102 31 60 66Z" fill="${c1}"/><path d="M18 92V31l42 35Z" fill="${c2}"/>
+        <path d="M102 31v61L60 66Z" fill="${c3}"/><path d="M60 132 18 92 60 66Z" fill="${c4}"/><path d="M102 92 60 132V66Z" fill="${c5}"/>
+        <path d="M60 28 84 66 60 104 36 66Z" fill="${t.core}" opacity=".5"/>
+        <path d="M60 28 84 66 60 104 36 66Z" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>
+        ${big ? `<g transform="skewX(-20)"><rect class="sheen" x="-30" y="-10" width="20" height="160" fill="#fff" opacity=".32"/></g>` : ''}
+      </g>
+      <path d="${GEM}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>
+      ${crown ? `<g transform="translate(0 -6)">${crown}</g>` : ''}
+      <g transform="translate(1.2 2.2)" opacity=".55">${SYM[t.sym]('#05080D', 6)}</g>
+      <g>${SYM[t.sym]('#fff', 5.6)}</g>
+      ${t.sym === 'eye' ? EYE : ''}${t.sym === 'hammer' ? BOLT : ''}
+      ${gem}
+    </svg>`;
+  }
+
+  /* lowest on the left, highest on the right: going up reads as moving forward */
+  function ladderHtml(L, i) {
+    const order = DIVS.slice().reverse(), cur = order.indexOf(L.division), n = L.rows.length;
+    const up = i < 2 && cur < order.length - 1, down = i >= n - 2 && cur > 0;
+    const played = L.fechaIn - 1;
+    const chev = dir => `<span class="cx ${dir}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    let html = '';
+    order.forEach((nm, k) => {
+      if (k > 0) html += up && k === cur + 1 ? chev('go') : down && k === cur ? chev('back') : '<span class="cx" aria-hidden="true"><i></i></span>';
+      const t = TIER[nm];
+      if (k === cur) {
+        const sparks = Array.from({length: 10}, (_, j) => `<i style="--a:${j*36}deg"></i>`).join('');
+        html += `<div class="bd on" style="--k:${k};--glow:${t.glow}"><div class="coin"><span class="burst" aria-hidden="true">${sparks}</span><span class="wave" aria-hidden="true"></span>${badgeSvg(nm, true)}</div>
+          <span class="nm">${nm}</span><span class="pips" aria-label="${played} de ${L.perPhase} fechas jugadas">${Array.from({length: L.perPhase}, (_, j) => `<i class="${j < played ? 'on' : ''}" style="--j:${j}"></i>`).join('')}</span></div>`;
+      } else {
+        const next = up && k === cur + 1, prev = down && k === cur - 1;
+        html += `<div class="bd ${next ? 'next' : prev ? 'prev' : 'dim'}" style="--k:${k};--glow:${t.glow}">${next ? `<span class="tag">${I.up}Top 2</span>` : prev ? `<span class="tag dn">${I.down}5.° y 6.°</span>` : ''}${badgeSvg(nm, false)}<span class="nm">${nm}</span></div>`;
+      }
+    });
+    return `<div class="lad" role="img" aria-label="Divisiones de Liga B de la más baja a la más alta: ${order.join(', ')}. Estamos en ${esc(L.division)}${up ? `; terminando en el top 2 subimos a ${order[cur + 1]}` : ''}."><div class="ladder">${html}</div><div class="lad-foot"><span>Más baja</span><span>Más alta</span></div></div>`;
+  }
+
+  /* ── trophy & medal art · "rango esports": faceted crystal metal, the same language as the division gems.
+        Each metal is six facet shades (key light top-left → shadow bottom-right) plus a dark core. ── */
+  const FACET = {
+    plata: ['#FFFFFF', '#DCE3EC', '#B6C1CE', '#8794A5', '#5E6A7A', '#3E4856', '#1C232C'],
+    oro:   ['#FFF6D2', '#FFE08A', '#F3C65C', '#D49A2C', '#A8701A', '#6E430A', '#2A1A03'],
+    orob:  ['#FFE9D8', '#F6C29E', '#E3A479', '#C27B45', '#94532A', '#5E2C10', '#241006'],
+    gris:  ['#9A96A0', '#827E88', '#6A6670', '#55515B', '#423F48', '#2E2C33', '#141318']
+  };
+  const METAL = {oro: ['#FFF4C2', '#E6B84D', '#7A4E0B'], plata: ['#FFFFFF', '#C3CBD6', '#4F5865'], orob: ['#FFE0C2', '#C98652', '#5E3014'], gris: ['#8E8A94', '#56525C', '#26242A']};
+  let uid = 0;
+  const frameGrad = (id, k) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${METAL[k][0]}"/><stop offset=".45" stop-color="${METAL[k][1]}"/><stop offset=".8" stop-color="${METAL[k][2]}"/><stop offset="1" stop-color="${METAL[k][1]}"/></linearGradient>`;
+  function trophySvg(kind = 'plata') {
+    const id = 'tr' + (uid++), F = FACET[kind], M = `url(#${id}f)`, gemC = kind === 'gris' ? '#5A2630' : '#E0193A';
+    // bowl facets: four vertical strips + a faceted underside meeting at the stem
+    const T = [[22, 20], [41, 20], [60, 20], [79, 20], [98, 20]], Mi = [[28, 50], [43, 57], [60, 60], [77, 57], [92, 50]], B = [60, 76];
+    const strip = [F[2], F[0], F[1], F[3]], under = [F[3], F[2], F[4], F[5]];
+    let bowl = '';
+    for (let i = 0; i < 4; i++) bowl += `<path d="M${T[i]} ${T[i + 1]} ${Mi[i + 1]} ${Mi[i]}Z" fill="${strip[i]}"/>`;
+    for (let i = 0; i < 4; i++) bowl += `<path d="M${Mi[i]} ${Mi[i + 1]} ${B}Z" fill="${under[i]}"/>`;
+    const handle = `<path d="M24 26 8 28 6 44l20 10" fill="none" stroke="${M}" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 26 8 28 6 44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linejoin="round"/>`;
+    return `<svg viewBox="0 0 120 140" aria-hidden="true"><defs>${frameGrad(id + 'f', kind)}
+      <radialGradient id="${id}s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <clipPath id="${id}k"><path d="M22 20H98L92 50 60 76 28 50Z"/></clipPath></defs>
+      <ellipse cx="60" cy="133" rx="38" ry="5" fill="url(#${id}s)"/>
+      ${handle}<g transform="translate(120 0) scale(-1 1)">${handle}</g>
+      <path d="M20 16H100L98 20H22Z" fill="${M}"/><path d="M20 16H100" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+      ${bowl}
+      <path d="M22 20H98L92 50 60 76 28 50Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
+      <path d="M60 34 67 43 60 52 53 43Z" fill="${gemC}"/><path d="M60 34 67 43H60Z" fill="#fff" opacity=".55"/><path d="M60 34 67 43 60 52 53 43Z" fill="none" stroke="${F[5]}" stroke-width=".9"/>
+      <g clip-path="url(#${id}k)"><g transform="skewX(-18)"><rect class="sheen" x="-30" y="0" width="16" height="90" fill="#fff" opacity=".45"/></g></g>
+      <path d="M55 76h10l-2 14h-6Z" fill="${F[2]}"/><path d="M60 76h5l-2 14h-3Z" fill="${F[4]}"/>
+      <path d="M60 88l9 4-9 4-9-4Z" fill="${F[1]}"/><path d="M60 92h9l-9 4Z" fill="${F[4]}"/>
+      <path d="M53 96h14l9 10H44Z" fill="${F[2]}"/><path d="M60 96h7l9 10H60Z" fill="${F[4]}"/><path d="M44 106h32" stroke="#fff" stroke-opacity=".4" stroke-width=".8"/>
+      <path d="M34 108H60V128H28Z" fill="#2A2A31"/><path d="M60 108H86L92 128H60Z" fill="#101014"/><path d="M28 128H92" stroke="#000" stroke-opacity=".5" stroke-width="1"/>
+      <path d="M31 117H89" stroke="${M}" stroke-width="2.4"/><path d="M34 108H86" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>
+    </svg>`;
+  }
+  function medalSvg(kind = 'plata') {
+    const id = 'md' + (uid++), F = FACET[kind], M = `url(#${id}f)`;
+    const c = [60, 126], R = 38, V = [0, 1, 2, 3, 4, 5].map(i => { const a = (-90 + i * 60) * Math.PI / 180; return [c[0] + R * Math.cos(a), c[1] + R * Math.sin(a)].map(v => +v.toFixed(1)); });
+    const shade = [F[1], F[2], F[4], F[5], F[3], F[0]];
+    const facets = V.map((v, i) => `<path d="M${c} ${v} ${V[(i + 1) % 6]}Z" fill="${shade[i]}"/>`).join('');
+    const O = V.map(([x, y]) => [c[0] + (x - c[0]) * 1.13, c[1] + (y - c[1]) * 1.13].map(v => +v.toFixed(1)));
+    return `<svg viewBox="0 0 120 176" aria-hidden="true"><defs>${frameGrad(id + 'f', kind)}
+      <linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E0B1F"/><stop offset=".35" stop-color="#C8102E"/><stop offset="1" stop-color="#E0193A"/></linearGradient>
+      <clipPath id="${id}k"><path d="M${V.join(' ')}Z"/></clipPath></defs>
+      <!-- ribbon: back strap, front strap, both gathered into a metal clasp; a ring hangs the medal from the clasp -->
+      <path d="M92 0H72L58 66h14Z" fill="#8E0D24"/><path d="M84 0h-5L65 66h5Z" fill="#D9CFC2" opacity=".8"/>
+      <path d="M28 0h20l14 66H48Z" fill="url(#${id}r)"/><path d="M36 0h5l14 66h-5Z" fill="#F6EFE6"/>
+      <path d="M28 0h20l1.4 6.5H29.4Z" fill="#000" opacity=".2"/>
+      <rect x="45" y="62" width="30" height="11" rx="2.5" fill="${M}"/><rect x="45" y="62" width="30" height="2" rx="1" fill="#fff" opacity=".6"/>
+      <circle cx="60" cy="80" r="6" fill="none" stroke="${M}" stroke-width="3"/>
+      <path d="M${O.join(' ')}Z" fill="${M}"/><path d="M${O.join(' ')}Z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"/>
+      ${facets}
+      <path d="M60 104 78 126 60 148 42 126Z" fill="${F[6]}" opacity=".45"/>
+      <g clip-path="url(#${id}k)"><g transform="skewX(-18)"><rect class="sheen" x="20" y="80" width="14" height="100" fill="#fff" opacity=".4"/></g></g>
+      <path d="M${V.join(' ')}Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>
+      <text x="61.2" y="140.2" text-anchor="middle" font-size="36" font-weight="900" font-family="Inter Tight,system-ui" fill="#000" opacity=".45">2</text>
+      <text x="60" y="138.6" text-anchor="middle" font-size="36" font-weight="900" font-family="Inter Tight,system-ui" fill="#fff">2</text>
+    </svg>`;
+  }
+
+
+  /* the three cups of the second phase, ours lit, with the places that lead to each */
+  function cupsHtml(L, c) {
+    return `<div class="cupl"><div class="cupl-h"><span>Segunda fase</span><span>Según la tabla</span></div><div class="cupl-r">${L.cups.map(x => `<div class="cu ${x === c ? 'on' : ''}">
+      ${x === c ? '<em>Aquí</em>' : ''}<span class="tro">${trophySvg(x.key)}</span><b>${esc(x.name)}</b><small>${x.from}.° al ${x.to}.°</small></div>`).join('')}</div></div>`;
+  }
+  /* the phase in numbers: the record and goals come from our row of the official table, the strip shows each played result */
+  function regHtml(L, r, title) {
+    const fx = L.fx.filter(f => f[4] != null && (f[2] === ME || f[3] === ME)).slice(-(+r[1] || 0)), o = fx.map(out);
+    return `<div class="reg"><div class="cupl-h"><span>${title}</span><span>${+r[1]} partidos</span></div>
+      <div class="reg-st"><div><b class="tn">${+r[2]}</b><span>Ganados</span></div><div><b class="tn">${+r[3]}</b><span>Empates</span></div><div><b class="tn">${+r[4]}</b><span>Perdidos</span></div><div><b class="tn">${+r[5]}<i>–</i>${+r[6]}</b><span>Goles</span></div></div>
+      ${fx.length ? `<div class="reg-f">${fx.map((f, k) => `<i class="${o[k]}" title="${esc(f[0])}: ${esc(f[2])} ${+f[4]}-${+f[5]} ${esc(f[3])}">${LET[o[k]]}</i>`).join('')}</div>` : ''}</div>`;
+  }
+  function stand(L) {
+    const i = myIdx(L), r = L.rows[i] || ['Payasutros', 0, 0, 0, 0, 0, 0, 0], open = r[1] > 0;   // before our first game a position means nothing
+    const rank = open ? rankHtml(i + 1) : '<span class="chip">Sin partidos aún</span>';
+    if (L.kind === 'div') {
+      const z = open ? zoneKey(L, i) : '', left = L.perPhase - L.fechaIn + 1;
+      return `<div class="stand"><div class="st-row"><img src="img/escudo-hd.png" alt=""><div class="w"><b>Payasutros</b><span>División ${esc(L.division)} · Fase ${L.phase}</span></div>${rank}</div>
+        <div class="chips"><span class="chip">${I.clock}${left > 0 ? `Fecha ${L.fechaIn} de ${L.perPhase}` : 'Fase terminada'}</span><span class="chip tn">${r[7]} pts · ${sgn(r[5] - r[6])}</span>${z === 'up' ? `<span class="chip up">${I.up}Ascenso</span>` : z === 'down' ? `<span class="chip down">${I.down}Descenso</span>` : ''}</div>
+        ${ladderHtml(L, i)}${regHtml(L, r, `Fase ${L.phase}`)}</div>`;
+    }
+    /* the cup is only ours once the regular phase is over; before that it reads "si terminara hoy" */
+    const c = open ? L.cups.find(c => i + 1 >= c.from && i + 1 <= c.to) : null, done = L.regDone != null ? L.regDone : r[1] >= (L.regular || 7);
+    return `<div class="stand"><div class="st-row"><img src="img/escudo-hd.png" alt=""><div class="w"><b>Payasutros</b><span>${done ? 'Fase regular terminada' : `Fase regular · ${r[1]} de ${L.regular || 7} fechas`} · ${r[7]} pts</span></div>${rank}</div>
+      ${c ? `<div class="chips"><span class="chip"><span style="width:14px;height:14px;border-radius:4px;background:${MEDAL[c.key]}"></span>${done ? '' : 'Si terminara hoy: '}${esc(c.name)}</span><span class="chip tn">${sgn(r[5] - r[6])} DG</span></div>${cupsHtml(L, c)}` : ''}${regHtml(L, r, 'Fase regular')}</div>`;
+  }
+
+  function table(L) {
+    const rows = L.rows.map((r, i) => { const me = r[0] === ME, z = zoneKey(L, i);
+      return `<tr class="${me ? 'me' : ''}" style="--k:${i}"><td class="pos tn"><span class="pn ${z}">${i + 1}</span></td><td class="team"><span class="tm">${crest(r[0])}<span>${esc(r[0])}</span></span></td>
+        <td class="tn">${+r[1]}</td><td class="tn xl">${+r[2]}</td><td class="tn xl">${+r[3]}</td><td class="tn xl">${+r[4]}</td><td class="tn xl">${+r[5]}</td><td class="tn xl">${+r[6]}</td><td class="tn">${sgn(r[5] - r[6])}</td><td class="tn pts">${+r[7]}</td></tr>`; }).join('');
+    let legend;
+    if (L.kind === 'cup') legend = L.cups.map(c => `<span><i style="background:${MEDAL[c.key]}"></i>${esc(c.name)}</span>`).join('');
+    else { const d = DIVS.indexOf(L.division); legend = (d > 0 ? `<span><i style="background:var(--up)"></i>Suben a ${DIVS[d - 1]}</span>` : '') + (d < DIVS.length - 1 ? `<span><i style="background:var(--down)"></i>Bajan a ${DIVS[d + 1]}</span>` : ''); }
+    return `<table class="tbl rows-in"><thead><tr><th class="l" style="padding-left:16px" scope="col">#</th><th class="l" scope="col">Equipo</th><th scope="col" title="Partidos jugados">PJ</th><th scope="col" class="xl" title="Ganados">G</th><th scope="col" class="xl" title="Empatados">E</th><th scope="col" class="xl" title="Perdidos">P</th><th scope="col" class="xl" title="Goles a favor">GF</th><th scope="col" class="xl" title="Goles en contra">GC</th><th scope="col" title="Diferencia de goles">DG</th><th scope="col" class="pts">Pts</th></tr></thead><tbody>${rows}</tbody></table><div class="legend">${legend}</div><p class="src">${esc(L.src)}</p>`;
+  }
+
+  /* fixtures: one fecha at a time, picked from a row of chips — the next match is selected first */
+  let fxSel = {};
+  function mcard(L, f) {
+    const o = out(f), h = f[2] === ME;
+    const side = (n, us) => `<div class="side ${us ? 'us' : ''}">${crest(n)}<b>${esc(n)}</b>${f[7] ? '' : `<small>${n === f[2] ? 'Local' : 'Visita'}</small>`}</div>`;   // field 8 set: home/away not published yet
+    return `<div class="mcard"><div class="mc-top"><span>${esc(f[0])}${f[1] ? ' · ' + esc(f[1]) : ''}</span><span class="st ${o}">${o === 'N' ? 'Próximo' : WORD[o]}</span></div>
+      <div class="mc-mid">${side(f[2], f[2] === ME)}<div class="score tn ${o === 'N' ? 'time' : ''} ${o === 'N' && (f[6] || '').length > 5 ? 'tbd' : ''}">${o === 'N' ? esc(f[6] || 'vs') : `${f[4]}<em>–</em>${f[5]}`}</div>${side(f[3], f[3] === ME)}</div>
+      <div class="mc-foot"><span>${I.pin}${esc(L.venue)}</span></div></div>`;
+  }
+  function matches(L) {
+    const key = league; if (fxSel[key] == null) { const n = L.fx.findIndex(f => f[4] === null); fxSel[key] = n >= 0 ? n : L.fx.length - 1; }
+    const sel = fxSel[key];
+    const chips = L.fx.map((f, k) => { const o = out(f); return `<button aria-pressed="${k === sel}" data-k="${k}" style="--o:${o === 'W' ? 'var(--up)' : o === 'L' ? 'var(--down)' : o === 'D' ? 'var(--draw)' : 'var(--acc)'}"><b>${esc(f[0].replace('Fecha ', 'F'))}</b><span>${esc(o === 'N' ? f[1] || 'Próx.' : `${f[4]}-${f[5]}`)}</span><i></i></button>`; }).join('');
+    const form = L.fx.filter(f => f[4] !== null).slice(-5).map(out);
+    return `<div class="picker" role="group" aria-label="Elegir fecha">${chips}</div><div id="mcWrap">${mcard(L, L.fx[sel])}</div>
+      <div class="formrow"><span>Últimos ${form.length}</span><span class="f">${form.map(o => `<i class="${o}" title="${WORD[o]}">${LET[o]}</i>`).join('')}</span></div><p class="src" style="padding-top:12px">${esc(L.src)}</p>`;
+  }
+  function wireMatches() {
+    const L = LG[league], p = view.querySelector('.picker'); if (!p) return;
+    const on = p.querySelector('[aria-pressed="true"]'); if (on) p.scrollLeft = on.offsetLeft - p.clientWidth/2 + on.offsetWidth/2;
+    p.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const k = +b.dataset.k, prev = fxSel[league]; if (k === prev) return; fxSel[league] = k;
+      p.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      /* scroll only the chip row: scrollIntoView would also scroll every clipped ancestor and shove the whole card sideways on iOS */
+      p.scrollTo({left: b.offsetLeft - p.clientWidth/2 + b.offsetWidth/2, behavior: 'smooth'});
+      const w = view.querySelector('#mcWrap'); w.innerHTML = mcard(L, L.fx[k]); w.firstElementChild.classList.add('swapin', k > prev ? 'r' : 'l');
+    }));
+  }
+
+  function bracket(L) {
+    const i = myIdx(L), c = L.cups.find(c => i + 1 >= c.from && i + 1 <= c.to);
+    const s = k => ({pos: c.from + k, name: L.rows[c.from - 1 + k][0]});
+    const semis = [[s(0), s(3)], [s(1), s(2)]], ours = semis.findIndex(m => m.some(t => t.name === ME));
+    /* results the league has published (its page or its YouTube channel): score beside each team, the loser dimmed */
+    const po = L.po || [], res = (r, a, b) => { const x = po.find(p => p[0] === r && (p[1] === a && p[2] === b || p[1] === b && p[2] === a)); return x ? (x[1] === a ? [x[3], x[4]] : [x[4], x[3]]) : null; };
+    const sr = semis.map(m => res(8, m[0].name, m[1].name)), win = sr.map((r, k) => r && r[0] !== r[1] ? semis[k][r[0] > r[1] ? 0 : 1] : null);
+    const team = (t, g, lost) => `<div class="t ${t.name === ME ? 'us' : ''}${g != null ? ' sc' : ''}${lost ? ' out' : ''}"><small>${t.pos}</small><span>${esc(t.name)}</span>${g != null ? `<b class="g">${+g}</b>` : ''}</div>`;
+    const card = (m, k) => { const r = sr[k]; return `<div class="mt ${k === ours ? 'ours' : ''}" style="--dl:${120 + k*120}ms"><div class="lab"><span>Semifinal ${k + 1}</span><span>F8</span></div>${team(m[0], r && r[0], r && r[0] < r[1])}${team(m[1], r && r[1], r && r[1] < r[0])}</div>`; };
+    const fr = win[0] && win[1] ? res(9, win[0].name, win[1].name) : null;
+    const fin = k => win[k] ? `<div class="t in ${win[k].name === ME ? 'us' : ''}${fr ? ' sc' : ''}${fr && fr[k] < fr[1 - k] ? ' out' : ''}"><small>${win[k].pos}</small><span>${esc(win[k].name)}</span>${fr ? `<b class="g">${+fr[k]}</b>` : ''}</div>`
+      : `<div class="t ${ours === k ? 'maybe' : ''}"><small></small><span>Ganador semifinal ${k + 1}${ours === k ? ' · ¿nosotros?' : ''}</span></div>`;
+    const others = L.cups.filter(x => x !== c).map(x => `<div><span class="tro">${trophySvg(x.key)}</span><span><b>${esc(x.name)}</b>${x.from}.° al ${x.to}.°</span></div>`).join('');
+    return `<div class="cup"><div class="cup-h"><span class="tro">${trophySvg(c.key)}</span><div><b>${esc(c.name)}</b><span>Puestos ${c.from} a ${c.to} · semifinal y final</span></div></div>
+      <div class="semis">${semis.map(card).join('')}</div>
+      <div class="joint" aria-hidden="true"><i class="l ${ours === 0 ? 'on' : ''}"></i><i class="r ${ours === 1 ? 'on' : ''}"></i><i class="c ${ours >= 0 ? 'on' : ''}"></i></div>
+      <div class="final"><div class="mt" style="--dl:640ms"><div class="lab"><span>Final</span><span>F9</span></div>${fin(0)}${fin(1)}</div></div>
+      <div class="champ"><span class="tro">${trophySvg(c.key)}</span><span>Campeón ${esc(c.name.replace('Copa de ', ''))}${fr && fr[0] !== fr[1] ? ` · ${esc(win[fr[0] > fr[1] ? 0 : 1].name)}` : ''}</span></div>
+      <p class="cup-note">${sr.some(Boolean) ? `Resultados publicados por la liga. ${fr ? '' : 'Día y hora de la final: los confirma la liga.'}` : `Cruces según la tabla (${c.from}.° vs ${c.to}.° y ${c.from + 1}.° vs ${c.to - 1}.°). Las bases no los detallan: la liga confirma cruces, fecha y hora.`}</p>
+      <div class="others">${others}</div></div>`;
+  }
+
+  /* ── state, tabs, motion (motion plays for everyone: these are short, meaningful transitions) ── */
+  const sw = document.getElementById('sw'), tabs = document.getElementById('tabs'), bar = tabs.querySelector('.bar');
+  const view = document.getElementById('view'), vWrap = document.getElementById('viewWrap'), standEl = document.getElementById('stand'), sWrap = document.getElementById('standWrap');
+  const TABS = {b: [['t', 'Tabla'], ['m', 'Partidos']], p: [['c', 'Copa'], ['t', 'Tabla'], ['m', 'Partidos']]};
+  let league = 'b', v = 't', barX = 0, barW = 0;
+  document.body.dataset.l = league;
+  function buildTabs() {
+    tabs.querySelectorAll('button').forEach(b => b.remove());
+    TABS[league].forEach(([k, label]) => { const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.dataset.v = k; b.textContent = label; b.setAttribute('aria-selected', String(k === v)); b.addEventListener('click', () => pickTab(k)); tabs.insertBefore(b, bar); });
+  }
+  function moveBar(animate) {
+    const b = tabs.querySelector('[aria-selected="true"]'); if (!b) return;
+    const x = b.offsetLeft, w = b.offsetWidth;
+    if (animate && barW) bar.animate([{transform: `translateX(${barX}px)`, width: barW + 'px'}, {transform: `translateX(${x}px)`, width: w + 'px'}], {duration: 520, easing: 'cubic-bezier(.34,1.35,.64,1)'});
+    bar.style.transform = `translateX(${x}px)`; bar.style.width = w + 'px'; barX = x; barW = w;
+  }
+  function swap(wrap, el, html, cls) {
+    const h0 = wrap.offsetHeight; el.innerHTML = html; el.className = 'enter ' + (cls || ''); void el.offsetWidth; const h1 = wrap.offsetHeight;
+    if (h0 && h0 !== h1) wrap.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], {duration: 520, easing: 'cubic-bezier(.32,.72,0,1)'});
+  }
+  function rollRank() { const rs = standEl.querySelectorAll('.roll'); setTimeout(() => rs.forEach((r, i) => { r.style.transitionDelay = i*80 + 'ms'; r.style.transform = `translateY(${-r.dataset.n*54}px)`; }), 80); }
+  function render(kind) {
+    const L = LG[league], dir = kind === 'r' ? 'from-r' : kind === 'l' ? 'from-l' : '';
+    if (kind !== 'tab') { swap(sWrap, standEl, stand(L), dir); rollRank(); }
+    swap(vWrap, view, v === 't' ? table(L) : v === 'm' ? matches(L) : bracket(L), dir);
+    if (v === 'm') wireMatches();
+    /* points count up row by row */
+    view.querySelectorAll('td.pts').forEach((td, k) => { const to = +td.textContent; const t0 = performance.now() + 150 + k*40, dur = 700;
+      td.textContent = '0'; const step = now => { const p = Math.min(1, Math.max(0, (now - t0)/dur)); td.textContent = Math.round(to*(1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    moveBar(kind === 'tab');
+  }
+  function pickTab(k) { if (k === v) return; v = k; tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.v === k))); render('tab'); }
+  sw.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => {
+    if (b.dataset.l === league) return; const dir = i > +sw.dataset.i ? 'r' : 'l';
+    league = b.dataset.l; document.body.dataset.l = league; sw.dataset.i = i; sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    v = league === 'p' ? 'c' : 't'; buildTabs(); barW = 0; render(dir);
+    if (parent !== window) parent.postMessage({type: 'league', lg: league}, location.origin); }));
+  [sw, tabs].forEach(g => g.addEventListener('keydown', e => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; const bs = [...g.querySelectorAll('button')], i = bs.indexOf(document.activeElement); if (i < 0) return; const j = (i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length; bs[j].focus(); bs[j].click(); }));
+  addEventListener('resize', () => moveBar(false));
+  buildTabs(); render();
+
+  /* embedded in the club site: report our height (so the parent iframe fits) and the season state (so the site can pick the
+     right season moment). In production both leagues come from their APIs; the same state is built from that data. */
+  if (parent !== window) {
+    const post = m => parent.postMessage(m, location.origin);   // only our own site can read it
+    const height = () => post({type: 'tabla-h', h: Math.ceil(document.documentElement.getBoundingClientRect().height)});
+    new ResizeObserver(height).observe(document.documentElement); addEventListener('load', height); height();
+    const lb = LG.b, ib = myIdx(lb), rb = lb.rows[ib], left = lb.perPhase - lb.fechaIn + 1;
+    const safeTop2 = ib < 2 && lb.rows.length > 2 && rb && lb.rows[2][7] + 3 * left < rb[7];    // even winning everything, 3.° can't catch us
+    const lp = LG.p, ip = myIdx(lp), pos = ip + 1, c = lp.cups.find(c => pos >= c.from && pos <= c.to);
+    /* the cup moments only exist once the regular phase is really over (a new season starts with no games at all) */
+    const regDone = lp.regDone != null ? lp.regDone : lp.fx.filter(f => +String(f[0]).replace(/\D/g, '') <= (lp.regular || 7) && f[4] != null).length >= (lp.regular || 7);
+    const rivalPos = !c ? pos : pos === c.from ? c.to : pos === c.to ? c.from : pos === c.from + 1 ? c.to - 1 : c.from + 1;
+    const semi = lp.fx.find(f => f[0] === 'Fecha 8'), fin = lp.fx.find(f => f[0] === 'Fecha 9');
+    const won = f => f && f[4] != null && (f[2] === ME ? f[4] > f[5] : f[5] > f[4]);
+    const stage = !regDone || !c ? null : fin && fin[4] != null ? (won(fin) ? 'final-won' : 'final-lost') : semi && semi[4] != null ? (won(semi) ? 'semi-won' : 'semi-lost') : 'draw';
+    const state = {
+      b: {div: lb.division, pos: ib + 1, pts: rb[7], dg: rb[5] - rb[6], phase: lb.phase, done: left <= 0, clinched: safeTop2, left},
+      p: {pos, stage, rival: (lp.rows[rivalPos - 1] || [])[0] || '', rivalPos},
+      season: lb.season || lp.season || ''   // seen celebrations are remembered per season
+    };
+    post({type: 'season', state, lg: league});
+    addEventListener('message', e => { if (e.origin !== location.origin || e.source !== parent || !e.data || e.data.type !== 'season?') return; post({type: 'season', state, lg: league}); height(); });
+  }
+})();
+/* a one-word team name too wide for a small phone ("Aerodinamicos" at 320 px) can't wrap: shrink just that name to fit, never below 11 px */
+(() => { const fit = () => document.querySelectorAll('.tbl .tm>span:not(.cr)').forEach(s => { s.style.fontSize = ''; if (s.scrollWidth > s.clientWidth + 1 && s.clientWidth) {
+    const f = parseFloat(getComputedStyle(s).fontSize); s.style.fontSize = Math.max(11, Math.floor(f * s.clientWidth / s.scrollWidth * 10) / 10) + 'px'; } });
+  const v = document.getElementById('view'); if (v) new MutationObserver(() => requestAnimationFrame(fit)).observe(v, {childList: true, subtree: true});
+  addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit); fit(); })();
+</script>
+</body></html>

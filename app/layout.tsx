@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'CSD Payasutros — Club Social y Deportivo | Liga B+',
   description: 'Sitio web oficial de CSD Payasutros. Tabla de posiciones, plantel, fixture, galería y más. ¡Somos Payasutros!',
   icons: {
-    icon: '/logo.png',
+    icon: '/favicon.ico',
   },
 };
 

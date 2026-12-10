@@ -1,0 +1,536 @@
+{
+ "season": "Clausura 2026",
+ "b": {
+  "tournament": 208,
+  "season": "Clausura 2026",
+  "reviewedAt": "2026-12-02T00:30:50.891Z",
+  "ids": [
+   8552,
+   17587,
+   19947,
+   20065,
+   22087,
+   24442,
+   24761,
+   28067,
+   28068,
+   28069,
+   28070,
+   28071,
+   28072,
+   28073,
+   28074,
+   28075,
+   28076,
+   28981,
+   28982,
+   29139
+  ],
+  "players": [
+   {
+    "id": 24442,
+    "name": "Jose Martinez",
+    "active": true,
+    "captain": true
+   },
+   {
+    "id": 28067,
+    "name": "Javier González",
+    "active": false,
+    "captain": false
+   },
+   {
+    "id": 28068,
+    "name": "Miguel Cabello",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 28069,
+    "name": "Diego Maturana",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 24761,
+    "name": "Vicente Morales",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 28070,
+    "name": "Matías Espinza",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 17587,
+    "name": "Paolo Canale",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 28071,
+    "name": "Felipe Acosta",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 20065,
+    "name": "Felipe Caviedes",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 19947,
+    "name": "Iván Varela",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 22087,
+    "name": "Javier Canale",
+    "active": false,
+    "captain": false
+   },
+   {
+    "id": 28072,
+    "name": "Sebastián Pino",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 28073,
+    "name": "Rodrigo Alvarado",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 28074,
+    "name": "Tomás Torres",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 28075,
+    "name": "Wladimir Pinto",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 28076,
+    "name": "Rigoberto Olivares",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 28981,
+    "name": "Luis Torres",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 28982,
+    "name": "Carlos Pardo",
+    "active": true,
+    "captain": false
+   },
+   {
+    "id": 8552,
+    "name": "Benjamín López",
+    "active": true,
+    "captain": false,
+    "parche": "Alicura FC"
+   },
+   {
+    "id": 29139,
+    "name": "Cristopher Moraga",
+    "active": true,
+    "captain": false
+   }
+  ]
+ },
+ "p": {
+  "reviewedAt": "2026-12-02T00:11:11.637Z",
+  "key": "[\"Aníbal Donoso\",\"Benjamín Lopez\",\"Carlo Corbalan\",\"Carlos Pardo\",\"Felipe Acevedo\",\"Felipe Flores\",\"Felipe Ortúzar\",\"Francisco Zuñiga\",\"Franco Sanz\",\"Ignacio Ortúzar\",\"Iván Varela\",\"Javier Lafferriere\",\"Javier Moreno\",\"Jorge Arriagada\",\"Joshua Ferreira\",\"José Martínez\",\"Matias Espinoza\",\"Miguel Cabello\",\"Rodrigo Alfaro\",\"Rodrigo Sanz\",\"Tomas Torres\",\"Wladimir Pinto\"]",
+  "players": [
+   {
+    "name": "Joshua Ferreira",
+    "pj": 8,
+    "gk": false
+   },
+   {
+    "name": "Felipe Ortúzar",
+    "pj": 6,
+    "gk": false
+   },
+   {
+    "name": "Rodrigo Alfaro",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Iván Varela",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Aníbal Donoso",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Benjamín Lopez",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Carlo Corbalan",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Carlos Pardo",
+    "pj": 5,
+    "gk": true
+   },
+   {
+    "name": "Felipe Acevedo",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Felipe Flores",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Francisco Zuñiga",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Franco Sanz",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Ignacio Ortúzar",
+    "pj": 6,
+    "gk": false
+   },
+   {
+    "name": "Javier Lafferriere",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Javier Moreno",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Jorge Arriagada",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "José Martínez",
+    "pj": 8,
+    "gk": false
+   },
+   {
+    "name": "Matias Espinoza",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Miguel Cabello",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Rodrigo Sanz",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Tomas Torres",
+    "pj": 5,
+    "gk": false
+   },
+   {
+    "name": "Wladimir Pinto",
+    "pj": 5,
+    "gk": false
+   }
+  ]
+ },
+ "club": [
+  {
+   "name": "José Martínez",
+   "b": true,
+   "p": true,
+   "active": true,
+   "captain": true,
+   "gk": false,
+   "alias": [
+    "Jose Martinez",
+    "José Martínez"
+   ]
+  },
+  {
+   "name": "Javier González",
+   "b": true,
+   "p": false,
+   "active": false,
+   "captain": false
+  },
+  {
+   "name": "Miguel Cabello",
+   "b": true,
+   "p": true,
+   "active": true,
+   "captain": false,
+   "gk": false,
+   "alias": [
+    "Miguel Cabello",
+    "Miguel Cabello"
+   ]
+  },
+  {
+   "name": "Diego Maturana",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Vicente Morales",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Matías Espinoza",
+   "b": true,
+   "p": true,
+   "active": true,
+   "captain": false,
+   "gk": false,
+   "alias": [
+    "Matías Espinza",
+    "Matias Espinoza"
+   ]
+  },
+  {
+   "name": "Paolo Canale",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Felipe Acosta",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Felipe Caviedes",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Iván Varela",
+   "b": true,
+   "p": true,
+   "active": true,
+   "captain": false,
+   "gk": false,
+   "alias": [
+    "Iván Varela",
+    "Iván Varela"
+   ]
+  },
+  {
+   "name": "Javier Canale",
+   "b": true,
+   "p": false,
+   "active": false,
+   "captain": false
+  },
+  {
+   "name": "Sebastián Pino",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Rodrigo Alvarado",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Tomás Torres",
+   "b": true,
+   "p": true,
+   "active": true,
+   "captain": false,
+   "gk": false,
+   "alias": [
+    "Tomás Torres",
+    "Tomas Torres"
+   ]
+  },
+  {
+   "name": "Wladimir Pinto",
+   "b": true,
+   "p": true,
+   "active": true,
+   "captain": false,
+   "gk": false,
+   "alias": [
+    "Wladimir Pinto",
+    "Wladimir Pinto"
+   ]
+  },
+  {
+   "name": "Rigoberto Olivares",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Luis Torres",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Carlos Pardo",
+   "b": true,
+   "p": true,
+   "active": true,
+   "captain": false,
+   "gk": true,
+   "alias": [
+    "Carlos Pardo",
+    "Carlos Pardo"
+   ]
+  },
+  {
+   "name": "Benjamín López",
+   "b": true,
+   "p": true,
+   "active": true,
+   "captain": false,
+   "parche": "Alicura FC",
+   "gk": false,
+   "alias": [
+    "Benjamín López",
+    "Benjamín Lopez"
+   ]
+  },
+  {
+   "name": "Cristopher Moraga",
+   "b": true,
+   "p": false,
+   "active": true,
+   "captain": false
+  },
+  {
+   "name": "Joshua Ferreira",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Felipe Ortúzar",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Rodrigo Alfaro",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Aníbal Donoso",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Carlo Corbalan",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Felipe Acevedo",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Felipe Flores",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Francisco Zuñiga",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Franco Sanz",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Ignacio Ortúzar",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Javier Lafferriere",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Javier Moreno",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Jorge Arriagada",
+   "b": false,
+   "p": true,
+   "gk": false
+  },
+  {
+   "name": "Rodrigo Sanz",
+   "b": false,
+   "p": true,
+   "gk": false
+  }
+ ]
+}

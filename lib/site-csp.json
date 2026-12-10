@@ -1,0 +1,8 @@
+{
+ "csp": "default-src 'self'; script-src 'self' 'sha256-neww6YK2w/9eGr3fB8WlsF7Rm7BjyM6qh3S8o5hmYvA=' 'sha256-j22w76CCjoo3Bkfs513JGYxdKUU6VbZlU1+pSTLXQpo=' 'sha256-SmRIhp/2jqFqw5HCcRFh8TQxxqSy7o6RhsiwcbYHhzs=' 'sha256-yn9v8iKpeI4YXbtkAXPlochJLzhe/2qEwshI+ZsIcJE=' 'sha256-emNMaqFX0MipFgTTq3d96j7hyUEwCpD4rOSvt/TweHY=' 'sha256-hipbx6LP8CTmntAxBptm/pNMagZfxDO7FQs5nNM4NDc=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://liga-b.nyc3.digitaloceanspaces.com https://ligapotrero.netlify.app; connect-src 'self' https://api.open-meteo.com; frame-src 'self'; frame-ancestors 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
+ "pages": [
+  "index.html",
+  "numeros.html",
+  "tabla.html"
+ ]
+}

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { Redis } from '@upstash/redis/cloudflare';
+import siteCsp from './lib/site-csp.json';
 
 // Initialize Upstash Redis client safely to handle missing env variables in development
 let redis: Redis | null = null;
@@ -85,7 +86,10 @@ export async function middleware(request: NextRequest) {
   const nonce = crypto.randomUUID();
 
   // Strict CSP: script-src uses 'nonce-{nonce}' and 'strict-dynamic' to allow scripts added by verified scripts
-  const cspHeader = `
+  // The home page is the club's static site (public/index.html): it gets its own CSP, where each inline script is
+  // allowed by its hash (built by scripts/site-csp.mjs). Every other route keeps the strict nonce-based policy below.
+  const isSite = pathname === '/';
+  const cspHeader = isSite ? siteCsp.csp : `
     default-src 'self';
     script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${process.env.NODE_ENV === 'development' ? "'unsafe-eval'" : ''};
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
@@ -114,7 +118,8 @@ export async function middleware(request: NextRequest) {
   // Inject defensive headers
   response.headers.set('Content-Security-Policy', cspHeader);
   response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('X-Frame-Options', isSite ? 'SAMEORIGIN' : 'DENY');
+  if (isSite) response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
