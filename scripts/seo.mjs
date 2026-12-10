@@ -26,6 +26,7 @@ const HEAD = `<!doctype html><html lang="es-CL"><head><meta charset="utf-8"><met
 <meta name="description" content="${esc(DESC)}">
 <link rel="canonical" href="${SITE}/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="google-site-verification" content="fgylyh9vFZMZiA6NGBFmtOEbG5Xj8uQ2GdMgvCzkO8w">
 <meta name="theme-color" content="#0A0A0B">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_CL"><meta property="og:site_name" content="CSD Payasutros">
